@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine Community-Spiele-Website</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-color: #f4f4f9;
+      color: #333;
+      text-align: center;
+    }
+
+    header {
+      background-color: #4f46e5;
+      color: white;
+      padding: 1rem;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 10px;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: white;
+      border: 2px solid #4f46e5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .cell:hover {
+      background-color: #e0e0ff;
+    }
+
+    #status {
+      margin-top: 1.5rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #6366f1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tic Tac Toe</h1>
+    <p>Spiele gegen einen Freund oder alleine!</p>
+  </header>
+
+  <main>
+    <div class="game-board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+    <div id="status">Spieler X ist dran</div>
+    <button onclick="resetGame()">Neues Spiel</button>
+  </main>
+
+  <script>
+    const board = Array(9).fill('');
+    let currentPlayer = 'X';
+    let gameActive = true;
+
+    const winningConditions = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    const cells = document.querySelectorAll('.cell');
+    const status = document.getElementById('status');
+
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+    function handleCellClick(e) {
+      const index = e.target.getAttribute('data-index');
+      if (board[index] !== '' || !gameActive) return;
+
+      board[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+
+      if (checkWinner()) {
+        status.textContent = `Spieler ${currentPlayer} gewinnt! 🎉`;
+        gameActive = false;
+        return;
+      }
+
+      if (board.every(cell => cell !== '')) {
+        status.textContent = "Unentschieden! 🤝";
+        gameActive = false;
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      status.textContent = `Spieler ${currentPlayer} ist dran`;
+    }
+
+    function checkWinner() {
+      return winningConditions.some(condition => {
+        const [a,b,c] = condition;
+        return board[a] && board[a] === board[b] && board[a] === board[c];
+      });
+    }
+
+    function resetGame() {
+      board.fill('');
+      cells.forEach(cell => cell.textContent = '');
+      currentPlayer = 'X';
+      gameActive = true;
+      status.textContent = `Spieler ${currentPlayer} ist dran`;
+    }
+  </script>
+</body>
+</html>
